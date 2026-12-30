@@ -1,0 +1,19 @@
+[package]
+name = "iz-silici"
+version = "1.0.0"
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "IzSilici"
+path = "src/main.rs"
+
+[dependencies]
+corseus-ortak = { workspace = true, features = ["resim"] }
+serde.workspace = true
+zip = { version = "9", default-features = false, features = ["deflate"] } 
+ miniz_oxide = "0.8" 
+ lopdf = { version = "0.48", default-features = false }
+
+[build-dependencies]
+corseus-yapim.workspace = true
