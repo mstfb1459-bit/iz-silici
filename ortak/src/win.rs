@@ -72,6 +72,23 @@ pub fn one_getir(h: isize) {
     }
 }
 
+/// Pencereyi farenin bulunduğu ekranda ortalar; `oran`: üstten boşluğun payı (0,5 tam orta).
+pub fn farenin_ekranina(h: isize, oran: f32) {
+    use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+    unsafe {
+        let mut n = std::mem::zeroed();
+        GetCursorPos(&mut n);
+        let mut b: MONITORINFO = std::mem::zeroed();
+        b.cbSize = size_of::<MONITORINFO>() as u32;
+        let mut p = std::mem::zeroed();
+        if GetMonitorInfoW(MonitorFromPoint(n, MONITOR_DEFAULTTONEAREST), &mut b) != 0 && GetWindowRect(h as HWND, &mut p) != 0 {
+            let (e, w) = (b.rcWork, (p.right - p.left, p.bottom - p.top));
+            let y = e.top + (((e.bottom - e.top - w.1) as f32) * oran) as i32;
+            SetWindowPos(h as HWND, null_mut(), e.left + (e.right - e.left - w.0) / 2, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+        }
+    }
+}
+
 /// Pencereyi diğerlerinin üstünde tutar ya da bırakır. Zaten öyleyse iş yapmaz,
 /// bu yüzden her karede çağrılabilir.
 pub fn hep_ustte(h: isize, acik: bool) {

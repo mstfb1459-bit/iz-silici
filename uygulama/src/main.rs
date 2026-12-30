@@ -161,7 +161,7 @@ struct Program {
 
 fn main() {
     kabuk::calistir(&BILGI, |k| Program {
-        d: Depo::ac(k.veri.join("ayar.json")),
+        d: Depo::ac(k.veri.join("secim.json")),
         dosyalar: vec![],
         secili: 0,
         kaydir: false,

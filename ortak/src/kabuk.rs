@@ -428,8 +428,20 @@ fn sigdir(boy: [f32; 2]) -> ([f32; 2], Option<[f32; 2]>) {
     (boy, Some([((g - boy[0]) / 2.0 - 8.0).max(0.0), ((y - boy[1]) / 2.0 - 6.0).max(0.0)]))
 }
 
+/// Pencerenin alışılmışın dışındaki hâlleri.
+#[derive(Clone, Copy, Default)]
+pub struct Bicim {
+    /// Başlık çubuğu yok, görev çubuğunda görünmez, hep üstte.
+    pub cercevesiz: bool,
+    /// Boyutu değişmez.
+    pub sabit: bool,
+}
+
 /// Programı başlatır; pencere kapanınca döner.
 pub fn calistir<U: Uygulama + 'static>(b: &'static Bilgi, kur: impl FnOnce(&mut Kabuk) -> U + 'static) {
+    calistir_bicimli(b, Bicim::default(), kur)
+}
+pub fn calistir_bicimli<U: Uygulama + 'static>(b: &'static Bilgi, bicim: Bicim, kur: impl FnOnce(&mut Kabuk) -> U + 'static) {
     let mut birakilan = Vec::new();
     let mut gizli = false;
     for a in std::env::args_os().skip(1) {
@@ -456,6 +468,12 @@ pub fn calistir<U: Uygulama + 'static>(b: &'static Bilgi, kur: impl FnOnce(&mut 
         .with_drag_and_drop(true)
         .with_visible(!gizli)
         .with_icon(egui::IconData { rgba: b.simge.to_vec(), width: 64, height: 64 });
+    if bicim.cercevesiz {
+        v = v.with_decorations(false).with_taskbar(false).with_always_on_top();
+    }
+    if bicim.sabit {
+        v = v.with_resizable(false);
+    }
     if let Some(y) = yer {
         v = v.with_position(y);
     }
